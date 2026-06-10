@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique(map: "product_slug_idx")
+  category    String
+  image       String
+  brand       String
+  description String
+  stock       Int
+  price       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id String @id @default(ulid())
+  name String @default("NO_NAME")
+  email String? @unique(map: "user_email_idx")
+  image String?
+  password String?
+  role String @default("user")
+  address Json? 
+  paymentMethod String?
+  createdAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+  account Account[]
+  session Session[]
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String  
+  type               String
+  provider           String
+  providerAccountId  String  
+  refresh_token      String? 
+  access_token       String? 
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String? 
+  session_state      String?
+ 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique 
+  userId       String   @default(uuid())
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  createdAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+}
+
+ 
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+ 
+  @@unique([identifier, token])
+}
